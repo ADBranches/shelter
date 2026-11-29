@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { SHELTERED_COMPANY_CONFIG } from '../config/company';
-import footerImage from '../assets/images/hero_global_realestate_1792690930558.jpg';
+import footerImage from '../assets/images/hero_global_realestate_1792690930558.webp';
 
 type FooterLink = {
   label: string;

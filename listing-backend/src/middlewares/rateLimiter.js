@@ -1,19 +1,9 @@
 import rateLimit from 'express-rate-limit';
-import { isIP } from 'node:net';
+import { resolveClientIpKey } from '../config/network.js';
 import { env } from '../config/env.js';
 import { ApiError } from '../utils/ApiError.js';
 
-const clientKey = (req) => {
-  const clientIp = req.headers['x-client-ip'];
-  const hasTrustedProxyHeader =
-    Boolean(env.PROXY_SECRET) && req.headers['x-proxy-secret'] === env.PROXY_SECRET;
-
-  if (hasTrustedProxyHeader && typeof clientIp === 'string' && isIP(clientIp)) {
-    return clientIp;
-  }
-
-  return req.ip;
-};
+const clientKey = (req) => resolveClientIpKey(req, env.PROXY_SECRET);
 
 export const globalRateLimiter = rateLimit({
   windowMs: env.RATE_LIMIT.WINDOW_MS,
@@ -23,6 +13,7 @@ export const globalRateLimiter = rateLimit({
   legacyHeaders: false,
   skip: (req) => req.path === '/health',
   handler: (req, res, next) => {
+    res.set('X-Shelter-Error-Source', 'express-rate-limit');
     next(new ApiError(429, 'Too many requests from this IP address. Please try again later.'));
   }
 });
@@ -34,6 +25,7 @@ export const authRateLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   handler: (req, res, next) => {
+    res.set('X-Shelter-Error-Source', 'express-rate-limit');
     next(new ApiError(429, 'Too many authentication attempts. Please try again in 15 minutes.'));
   }
 });
@@ -45,6 +37,7 @@ export const resendVerificationRateLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   handler: (req, res, next) => {
+    res.set('X-Shelter-Error-Source', 'express-rate-limit');
     next(new ApiError(429, 'Rate limit reached. Please wait 60 seconds before requesting another verification email.'));
   }
 });
