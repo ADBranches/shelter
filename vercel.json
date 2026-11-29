@@ -5,7 +5,7 @@
   "rewrites": [
     {
       "source": "/api/v1/:path*",
-      "destination": "https://api-proxy.phillipmwanaweika.workers.dev/api/v1/:path*"
+      "destination": "https://shelter-backend-staging.onrender.com/api/v1/:path*"
     },
     {
       "source": "/(.*)",
